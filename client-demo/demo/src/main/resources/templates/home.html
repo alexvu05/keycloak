@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>SSO Demo - Home</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .token-box {
+        font-family: "Courier New", monospace;
+        background: #1a1a1a;
+        color: #a0aec0;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        max-height: 120px;
+        overflow-y: auto;
+        position: relative;
+        margin-top: 1rem;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: #667eea;
+        color: TES;
+        border: none;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .copy-btn:hover {
+        background: #5a6fd8;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-2xl w-full">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div
+          class="mx-auto w-16 h-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold shadow-lg"
+        >
+          <span
+            th:text="${#strings.toUpperCase(#authentication.name.charAt(0))}"
+          ></span>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800 mt-4">
+          Welcome,
+          <span th:text="${#authentication.name}" class="text-indigo-600"></span
+          >!
+        </h1>
+        <p class="text-gray-500 mt-1">SSO + MFA with Keycloak</p>
+      </div>
+
+      <!-- User Info -->
+      <div class="bg-gray-50 rounded-xl p-6 mb-6 space-y-3 text-sm">
+        <div class="flex justify-between">
+          <span class="font-medium text-gray-600">Email:</span>
+          <span
+            th:text="${#authentication.principal.claims['email'] ?: 'N/A'}"
+            class="text-gray-800"
+          ></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-medium text-gray-600">Roles:</span>
+          <span
+            th:text="${#authentication.authorities}"
+            class="text-indigo-600 font-medium"
+          ></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-medium text-gray-600">Session ID:</span>
+          <span
+            th:text="${session.id}"
+            class="text-xs text-gray-500 font-mono"
+          ></span>
+        </div>
+      </div>
+
+      <!-- JWT Token -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-semibold text-gray-700">Access Token</h3>
+          <span class="text-xs text-gray-500">Click to copy</span>
+        </div>
+        <div class="token-box">
+          <!-- LẤY TOKEN TỪ MODEL -->
+          <span id="token" th:text="${accessToken}"></span>
+          <button class="copy-btn" onclick="copyToken()">Copy</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-8 flex gap-3 justify-center">
+        <a
+          href="/logout"
+          class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+          >Logout</a
+        >
+        <a
+          th:href="'https://jwt.io/?token=' + ${accessToken}"
+          target="_blank"
+          class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+        >
+          Decode JWT
+        </a>
+      </div>
+    </div>
+
+    <script>
+      function copyToken() {
+        const token = document.getElementById("token").innerText;
+        if (token && token !== "N/A") {
+          navigator.clipboard.writeText(token).then(() => {
+            const btn = document.querySelector(".copy-btn");
+            const original = btn.innerText;
+            btn.innerText = "Copied!";
+            btn.style.background = "#10b981";
+            setTimeout(() => {
+              btn.innerText = original;
+              btn.style.background = "#667eea";
+            }, 2000);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
